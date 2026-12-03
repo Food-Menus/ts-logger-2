@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shifts</title>
+  <link rel="stylesheet" href="../Assets/css/style.css">
+</head>
+<body>
+
+  <header>
+    <h1>Shifts</h1>
+    <a href="index.html">Home</a>
+  </header>
+
+  <main>
+    <form id="shiftForm">
+      <input type="text" name="ShiftName" id="ShiftName" placeholder="Shift Name" required>
+      <input type="time" name="StartTime" id="StartTime" required>
+      <input type="time" name="EndTime" id="EndTime" required>
+
+      <input type="number" name="GraceMinutes" id="GraceMinutes" placeholder="Grace Minutes" min="0">
+      <input type="number" name="LateRatePerMinute" id="LateRatePerMinute" placeholder="Late Rate Per Minute" min="0">
+      <input type="number" name="EarlyRatePerMinute" id="EarlyRatePerMinute" placeholder="Early Rate Per Minute" min="0">
+
+      <button type="submit" id="saveShift">Save Shift</button>
+      <button type="reset">Clear</button>
+    </form>
+
+    <table id="shiftsTable">
+      <thead>
+        <tr>
+          <th>Shift Name</th>
+          <th>Start</th>
+          <th>End</th>
+          <th>Grace Minutes</th>
+          <th>Late Rate</th>
+          <th>Early Rate</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="shiftsList"></tbody>
+    </table>
+  </main>
+
+  <script type="module" src="../JavaScript/Shifts/shifts.js"></script>
+</body>
+</html>

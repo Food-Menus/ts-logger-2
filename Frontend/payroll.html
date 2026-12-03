@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payroll</title>
+  <link rel="stylesheet" href="../Assets/css/style.css">
+</head>
+<body>
+
+  <header>
+    <h1>Payroll</h1>
+    <a href="index.html">Home</a>
+  </header>
+
+  <main>
+    <section id="payrollFilters">
+      <label for="payrollFrom">From</label>
+      <input type="date" id="payrollFrom">
+
+      <label for="payrollTo">To</label>
+      <input type="date" id="payrollTo">
+
+      <button type="button" id="calculatePayroll">Calculate Payroll</button>
+    </section>
+
+    <section id="payrollSummary">
+      <p>Employees: <strong id="totalEmployees">0</strong></p>
+      <p>Total Salaries: <strong id="totalSalaries">0</strong></p>
+      <p>Total Additions: <strong id="totalAdditions">0</strong></p>
+      <p>Total Deductions: <strong id="totalDeductions">0</strong></p>
+      <p>Net Payroll: <strong id="netPayroll">0</strong></p>
+    </section>
+
+    <table id="payrollTable">
+      <thead>
+        <tr>
+          <th>Employee ID</th>
+          <th>Employee Name</th>
+          <th>Salary</th>
+          <th>Additions</th>
+          <th>Deductions</th>
+          <th>Net Salary</th>
+        </tr>
+      </thead>
+      <tbody id="payrollList"></tbody>
+    </table>
+  </main>
+
+  <script type="module" src="../JavaScript/Payroll/payroll.js"></script>
+</body>
+</html>
