@@ -1,18 +1,29 @@
 import { CONFIG } from "./config.js";
 
 async function request(action, sheet, data = {}) {
-  const response = await fetch(CONFIG.API_URL, {
-    method: "POST",
-    body: JSON.stringify({ action, sheet, ...data })
-  });
+  try {
+    const response = await fetch(CONFIG.API_URL, {
+      method: "POST",
+      body: JSON.stringify({ action, sheet, ...data })
+    });
 
-  const result = await response.json();
+    console.log("API Status:", response.status);
+    console.log("API URL:", CONFIG.API_URL);
 
-  if (!result.success) {
-    throw new Error(result.error);
+    const result = await response.json();
+
+    console.log("API Result:", result);
+
+    if (!result.success) {
+      throw new Error(result.error);
+    }
+
+    return result.data;
+
+  } catch (error) {
+    console.error("API Error:", error);
+    throw error;
   }
-
-  return result.data;
 }
 
 export const api = {
