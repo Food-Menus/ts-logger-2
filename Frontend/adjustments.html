@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adjustments</title>
+  <link rel="stylesheet" href="../Assets/css/style.css">
+</head>
+<body>
+
+  <header>
+    <h1>Adjustments</h1>
+    <a href="index.html">Home</a>
+  </header>
+
+  <main>
+    <form id="adjustmentForm">
+      <input type="text" name="EmployeeID" id="EmployeeID" placeholder="Employee ID" required>
+      <input type="date" name="Date" id="Date" required>
+
+      <select name="Type" id="Type" required>
+        <option value="">Select Type</option>
+        <option value="Addition">Addition</option>
+        <option value="Deduction">Deduction</option>
+      </select>
+
+      <input type="number" name="Amount" id="Amount" placeholder="Amount" min="0" required>
+      <input type="text" name="Description" id="Description" placeholder="Description">
+
+      <button type="submit" id="saveAdjustment">Save Adjustment</button>
+      <button type="reset">Clear</button>
+    </form>
+
+    <section>
+      <input type="text" id="adjustmentEmployeeSearch" placeholder="Employee ID">
+      <input type="date" id="adjustmentFrom">
+      <input type="date" id="adjustmentTo">
+
+      <button type="button" id="filterAdjustments">Search</button>
+
+      <table id="adjustmentsTable">
+        <thead>
+          <tr>
+            <th>Employee ID</th>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Description</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="adjustmentsList"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script type="module" src="../JavaScript/Adjustments/adjustments.js"></script>
+</body>
+</html>
