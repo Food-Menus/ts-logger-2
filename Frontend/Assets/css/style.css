@@ -1,0 +1,418 @@
+
+/* =========================
+   TS LOGGER - GLOBAL STYLE
+========================= */
+
+:root {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-light: #273449;
+  --primary: #06b6d4;
+  --primary-hover: #0891b2;
+  --success: #22c55e;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #334155;
+  --radius: 12px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 25px;
+  line-height: 1.6;
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+a:hover {
+  color: #67e8f9;
+}
+
+/* =========================
+   HEADER
+========================= */
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  background: var(--surface);
+  padding: 20px 25px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 25px;
+}
+
+header h1 {
+  font-size: 24px;
+  color: var(--primary);
+}
+
+/* =========================
+   MAIN
+========================= */
+
+main {
+  max-width: 1200px;
+  margin: auto;
+}
+
+section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  margin-bottom: 22px;
+}
+
+h2 {
+  font-size: 20px;
+  margin-bottom: 18px;
+}
+
+p {
+  color: var(--muted);
+  margin: 8px 0;
+}
+
+/* =========================
+   NAVIGATION
+========================= */
+
+#mainNavigation {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+}
+
+#mainNavigation a {
+  background: var(--surface-light);
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-align: center;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+#mainNavigation a:hover {
+  background: var(--primary);
+  color: #082f49;
+  transform: translateY(-3px);
+}
+
+/* =========================
+   FORMS
+========================= */
+
+form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 25px;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.12);
+}
+
+input::placeholder {
+  color: #64748b;
+}
+
+input[type="date"],
+input[type="time"] {
+  color-scheme: dark;
+}
+
+select option {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* =========================
+   BUTTONS
+========================= */
+
+button {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #082f49;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover {
+  background: var(--primary-hover);
+  color: white;
+  transform: translateY(-1px);
+}
+
+button[type="reset"] {
+  background: var(--surface-light);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+button[type="reset"]:hover {
+  background: var(--border);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =========================
+   TABLES
+========================= */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 18px;
+  white-space: nowrap;
+}
+
+th,
+td {
+  padding: 13px 15px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+th {
+  background: var(--surface-light);
+  color: var(--primary);
+  font-size: 13px;
+}
+
+td {
+  color: var(--text);
+  font-size: 14px;
+}
+
+tbody tr:hover {
+  background: var(--surface-light);
+}
+
+td button {
+  padding: 7px 11px;
+  margin: 2px;
+  font-size: 12px;
+}
+
+td button:last-child {
+  background: var(--danger);
+  color: white;
+}
+
+table {
+  display: table;
+}
+
+section:has(table) {
+  overflow-x: auto;
+}
+
+/* =========================
+   SEARCH & FILTERS
+========================= */
+
+input[type="search"],
+#employeeSearch,
+#adjustmentEmployeeSearch,
+#invoiceEmployeeID {
+  margin-bottom: 15px;
+}
+
+#payrollFilters,
+#invoiceSearch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+#payrollFilters input,
+#invoiceSearch input {
+  flex: 1;
+}
+
+/* =========================
+   DASHBOARD
+========================= */
+
+#dashboard {
+  text-align: center;
+  padding: 45px 20px;
+}
+
+#dashboard p {
+  font-size: 16px;
+}
+
+/* =========================
+   PAYROLL SUMMARY
+========================= */
+
+#payrollSummary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 15px;
+}
+
+#payrollSummary p {
+  background: var(--surface-light);
+  padding: 18px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+}
+
+#payrollSummary strong {
+  display: block;
+  color: var(--success);
+  font-size: 20px;
+  margin-top: 5px;
+}
+
+/* =========================
+   INVOICE
+========================= */
+
+#invoiceDetails {
+  max-width: 650px;
+  margin: 25px auto;
+}
+
+#invoiceDetails h2 {
+  color: var(--primary);
+  text-align: center;
+}
+
+#invoiceDetails p {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+#invoiceDetails strong {
+  color: var(--text);
+}
+
+#printInvoice {
+  display: block;
+  margin: 20px auto;
+  min-width: 180px;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 600px) {
+  body {
+    padding: 12px;
+  }
+
+  header {
+    padding: 15px;
+    flex-wrap: wrap;
+  }
+
+  header h1 {
+    font-size: 20px;
+  }
+
+  section {
+    padding: 15px;
+  }
+
+  form {
+    grid-template-columns: 1fr;
+  }
+
+  #payrollFilters,
+  #invoiceSearch {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  button {
+    width: 100%;
+  }
+
+  #invoiceDetails p {
+    font-size: 13px;
+  }
+}
+
+/* =========================
+   PRINT
+========================= */
+
+@media print {
+  body {
+    background: white;
+    color: black;
+    padding: 0;
+  }
+
+  header,
+  #invoiceSearch,
+  #printInvoice {
+    display: none !important;
+  }
+
+  #invoiceDetails {
+    background: white;
+    color: black;
+    border: none;
+  }
+
+  #invoiceDetails p,
+  #invoiceDetails strong,
+  #invoiceDetails h2 {
+    color: black;
+  }
+}
