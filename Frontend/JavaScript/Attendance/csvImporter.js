@@ -78,6 +78,7 @@ function normalizeRawRecord(row) {
     };
 }
 
+
 export async function importCSVFile(file) {
     if (!file || !file.name.toLowerCase().endsWith(".csv")) {
         throw new Error("اختر ملف CSV صحيح");
@@ -89,11 +90,13 @@ export async function importCSVFile(file) {
     const records = rows.map(normalizeRawRecord);
 
     for (const record of records) {
-        await createRecord(CONFIG.TABLES.RAW_ATTENDANCE, record);
+        await createRecord("RAW_ATTENDANCE", record);
     }
 
     return {
         imported: records.length,
         records
     };
+}
+  };
 }
