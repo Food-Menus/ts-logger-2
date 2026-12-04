@@ -1,124 +1,448 @@
 
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>TS Logger | الحضور والانصراف</title>
+
     <link rel="stylesheet" href="./Assets/css/main.css">
     <link rel="stylesheet" href="./Assets/css/layout.css">
     <link rel="stylesheet" href="./Assets/css/components.css">
     <link rel="stylesheet" href="./Assets/css/pages.css">
 </head>
+
 <body>
+
 <div class="app-layout">
+
+    <!-- Sidebar -->
     <aside class="sidebar">
-        <a href="index.html" class="brand"><span class="brand-icon">TS</span><span><strong>TS Logger</strong><small>نظام إدارة الموظفين</small></span></a>
+
+        <a href="index.html" class="brand">
+            <span class="brand-icon">TS</span>
+
+            <span>
+                <strong>TS Logger</strong>
+                <small>نظام إدارة الموظفين</small>
+            </span>
+        </a>
+
         <nav class="side-nav">
-            <a href="index.html" data-page="index.html" class="nav-link">▦ <span>لوحة التحكم</span></a>
-            <a href="employees.html" data-page="employees.html" class="nav-link">♙ <span>الموظفون</span></a>
-            <a href="attendance.html" data-page="attendance.html" class="nav-link active">◷ <span>الحضور والانصراف</span></a>
-            <a href="shifts.html" data-page="shifts.html" class="nav-link">▤ <span>الورديات</span></a>
-            <a href="adjustments.html" data-page="adjustments.html" class="nav-link">± <span>الحوافز والخصومات</span></a>
-            <a href="payroll.html" data-page="payroll.html" class="nav-link">▣ <span>الرواتب والمستحقات</span></a>
-            <a href="invoice.html" data-page="invoice.html" class="nav-link">▧ <span>كشف حساب الموظف</span></a>
+
+            <a href="index.html" data-page="index.html" class="nav-link">
+                ▦ <span>لوحة التحكم</span>
+            </a>
+
+            <a href="employees.html" data-page="employees.html" class="nav-link">
+                ♙ <span>الموظفون</span>
+            </a>
+
+            <a href="attendance.html" data-page="attendance.html" class="nav-link active">
+                ◷ <span>الحضور والانصراف</span>
+            </a>
+
+            <a href="shifts.html" data-page="shifts.html" class="nav-link">
+                ▤ <span>الورديات</span>
+            </a>
+
+            <a href="adjustments.html" data-page="adjustments.html" class="nav-link">
+                ± <span>الحوافز والخصومات</span>
+            </a>
+
+            <a href="payroll.html" data-page="payroll.html" class="nav-link">
+                ▣ <span>الرواتب والمستحقات</span>
+            </a>
+
+            <a href="invoice.html" data-page="invoice.html" class="nav-link">
+                ▧ <span>كشف حساب الموظف</span>
+            </a>
+
         </nav>
-        <div class="sidebar-footer">Techno Science © 2026</div>
+
+        <div class="sidebar-footer">
+            Techno Science © 2026
+        </div>
+
     </aside>
 
+    <!-- Main Content -->
     <main class="main-content">
+
         <header class="topbar">
-            <div><h1>الحضور والانصراف</h1><p>استيراد ملفات البصمة ومراجعة السجلات قبل اعتمادها</p></div>
+
+            <div>
+                <h1>الحضور والانصراف</h1>
+                <p>استيراد ملفات البصمة ومراجعة السجلات قبل اعتمادها</p>
+            </div>
+
             <span class="page-tag">الحضور</span>
+
         </header>
 
+        <!-- CSV Import -->
         <section class="section-card">
-            <div class="section-heading"><div><h2>استيراد ملف البصمة</h2><p>اختر ملف CSV الصادر من جهاز البصمة</p></div></div>
+
+            <div class="section-heading">
+                <div>
+                    <h2>استيراد ملف البصمة</h2>
+                    <p>اختر ملف CSV الصادر من جهاز البصمة</p>
+                </div>
+            </div>
+
             <div class="upload-area">
+
                 <span class="upload-icon">⇧</span>
+
                 <h3>اختر ملف CSV</h3>
-                <p>يجب أن يحتوي على رقم الموظف والتاريخ ووقت البصمة</p>
-                <input id="attendanceFile" type="file" accept=".csv,text/csv">
-                <button class="btn btn-primary" id="importAttendance" type="button">استيراد السجلات</button>
+
+                <p>
+                    يجب أن يحتوي على رقم الموظف والتاريخ ووقت البصمة
+                </p>
+
+                <input
+                    id="attendanceFile"
+                    type="file"
+                    accept=".csv,text/csv"
+                >
+
+                <button
+                    class="btn btn-primary"
+                    id="importAttendance"
+                    type="button"
+                >
+                    استيراد السجلات
+                </button>
+
             </div>
+
             <p id="attendanceMessage" class="form-message"></p>
+
         </section>
 
+        <!-- Raw Attendance -->
         <section class="section-card">
-            <div class="section-heading"><div><h2>معالجة البصمات الجديدة</h2><p>إنشاء سجلات المراجعة دون تغيير سجلات البصمة الأصلية</p></div></div>
-            <button class="btn btn-primary" id="processAttendance" type="button">معالجة السجلات الجديدة</button>
-            <button class="btn btn-secondary" id="refreshAttendance" type="button">تحديث القائمة</button>
-        </section>
 
-        <section class="section-card">
-            <div class="section-heading"><div><h2>سجلات الحضور للمراجعة</h2><p>راجع نوع كل بصمة قبل استخدامها في إنشاء الورديات</p></div></div>
-            <div class="toolbar">
-                <input id="attendanceEmployeeFilter" class="search-input" placeholder="رقم الموظف">
-                <input id="attendanceDateFilter" type="date">
-                <button class="btn btn-secondary" id="filterAttendance" type="button">بحث</button>
+            <div class="section-heading">
+                <div>
+                    <h2>سجلات البصمة الأصلية</h2>
+                    <p>
+                        جميع البصمات المستوردة من جهاز البصمة دون تعديل
+                    </p>
+                </div>
             </div>
+
             <div class="table-wrapper">
+
                 <table>
+
                     <thead>
-                        <tr><th>رقم الموظف</th><th>اسم الموظف</th><th>التاريخ</th><th>وقت البصمة</th><th>الاقتراح</th><th>النوع المعتمد</th><th>الحالة</th></tr>
+                        <tr>
+                            <th>رقم الموظف</th>
+                            <th>اسم الموظف</th>
+                            <th>تاريخ ووقت البصمة</th>
+                            <th>نوع الحركة</th>
+                            <th>الجهاز</th>
+                            <th>تاريخ الاستيراد</th>
+                        </tr>
                     </thead>
-                    <tbody id="attendanceTable"><tr><td colspan="7" class="empty-state">جاري تحميل البيانات...</td></tr></tbody>
+
+                    <tbody id="rawAttendanceTable">
+
+                        <tr>
+                            <td colspan="6" class="empty-state">
+                                جاري تحميل البيانات...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
                 </table>
+
             </div>
+
         </section>
+
+        <!-- Processing -->
+        <section class="section-card">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>معالجة البصمات الجديدة</h2>
+
+                    <p>
+                        إنشاء سجلات المراجعة دون تغيير سجلات البصمة الأصلية
+                    </p>
+                </div>
+
+            </div>
+
+            <button
+                class="btn btn-primary"
+                id="processAttendance"
+                type="button"
+            >
+                معالجة السجلات الجديدة
+            </button>
+
+            <button
+                class="btn btn-secondary"
+                id="refreshAttendance"
+                type="button"
+            >
+                تحديث القائمة
+            </button>
+
+        </section>
+
+        <!-- Attendance Review -->
+        <section class="section-card">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>سجلات الحضور للمراجعة</h2>
+
+                    <p>
+                        راجع نوع كل بصمة قبل استخدامها في إنشاء الورديات
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="toolbar">
+
+                <input
+                    id="attendanceEmployeeFilter"
+                    class="search-input"
+                    placeholder="رقم الموظف"
+                >
+
+                <input
+                    id="attendanceDateFilter"
+                    type="date"
+                >
+
+                <button
+                    class="btn btn-secondary"
+                    id="filterAttendance"
+                    type="button"
+                >
+                    بحث
+                </button>
+
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>رقم الموظف</th>
+                            <th>اسم الموظف</th>
+                            <th>التاريخ</th>
+                            <th>وقت البصمة</th>
+                            <th>الاقتراح</th>
+                            <th>النوع المعتمد</th>
+                            <th>الحالة</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="attendanceTable">
+
+                        <tr>
+                            <td colspan="7" class="empty-state">
+                                جاري تحميل البيانات...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
     </main>
+
 </div>
 
 <script type="module">
+
     import {
         loadAttendance,
+        loadRawAttendance,
         uploadAttendanceCSV,
         processAttendance,
         filterAttendance
     } from "./JavaScript/Attendance/attendance.js";
-    import { initializeNavigation } from "./JavaScript/Shared/navigation.js";
+
+    import {
+        initializeNavigation
+    } from "./JavaScript/Shared/navigation.js";
 
     initializeNavigation();
 
-    const message = document.querySelector("#attendanceMessage");
+    const message = document.querySelector(
+        "#attendanceMessage"
+    );
 
-    document.querySelector("#importAttendance").addEventListener("click", async () => {
-        const file = document.querySelector("#attendanceFile").files[0];
-        try {
-            if (!file) throw new Error("اختر ملف CSV أولًا");
-            const result = await uploadAttendanceCSV(file);
-            message.textContent = `تم استيراد ${result.imported} سجل`;
-            message.className = "form-message success";
-        } catch (error) {
-            message.textContent = error.message;
-            message.className = "form-message error";
+    function showMessage(text, type = "success") {
+        message.textContent = text;
+        message.className = `form-message ${type}`;
+    }
+
+    // تحديث الجدولين بشكل مستقل
+    async function refreshTables() {
+
+        const results = await Promise.allSettled([
+            loadRawAttendance(),
+            loadAttendance()
+        ]);
+
+        if (results[0].status === "rejected") {
+            console.error(
+                "Raw Attendance Error:",
+                results[0].reason
+            );
         }
-    });
 
-    document.querySelector("#processAttendance").addEventListener("click", async () => {
-        try {
-            const result = await processAttendance();
-            message.textContent = `تم إنشاء ${result.processed} سجل للمراجعة`;
-            message.className = "form-message success";
-        } catch (error) {
-            message.textContent = error.message;
-            message.className = "form-message error";
+        if (results[1].status === "rejected") {
+            console.error(
+                "Attendance Error:",
+                results[1].reason
+            );
         }
-    });
 
-    document.querySelector("#refreshAttendance").addEventListener("click", loadAttendance);
+        return results;
+    }
 
-    document.querySelector("#filterAttendance").addEventListener("click", () => {
-        filterAttendance(
-            document.querySelector("#attendanceEmployeeFilter").value,
-            document.querySelector("#attendanceDateFilter").value
-        );
-    });
+    // استيراد ملف CSV
+    document
+        .querySelector("#importAttendance")
+        .addEventListener("click", async () => {
 
-    loadAttendance().catch(error => {
-        message.textContent = error.message;
-        message.className = "form-message error";
-    });
+            const file = document.querySelector(
+                "#attendanceFile"
+            ).files[0];
+
+            const button = document.querySelector(
+                "#importAttendance"
+            );
+
+            try {
+
+                if (!file) {
+                    throw new Error("اختر ملف CSV أولًا");
+                }
+
+                button.disabled = true;
+                button.textContent = "جاري الاستيراد...";
+
+                const result = await uploadAttendanceCSV(file);
+
+                // تحديث البصمات الأصلية بعد الاستيراد
+                await loadRawAttendance();
+
+                showMessage(
+                    `إجمالي السجلات: ${result.total} | تمت الإضافة: ${result.imported} | المكررة: ${result.skippedDuplicates}`,
+                    "success"
+                );
+
+            } catch (error) {
+
+                showMessage(error.message, "error");
+
+            } finally {
+
+                button.disabled = false;
+                button.textContent = "استيراد السجلات";
+
+            }
+
+        });
+
+    // معالجة البصمات الجديدة
+    document
+        .querySelector("#processAttendance")
+        .addEventListener("click", async () => {
+
+            const button = document.querySelector(
+                "#processAttendance"
+            );
+
+            try {
+
+                button.disabled = true;
+                button.textContent = "جاري المعالجة...";
+
+                const result = await processAttendance();
+
+                showMessage(
+                    `تم إنشاء ${result.processed} سجل للمراجعة`,
+                    "success"
+                );
+
+            } catch (error) {
+
+                showMessage(error.message, "error");
+
+            } finally {
+
+                button.disabled = false;
+                button.textContent = "معالجة السجلات الجديدة";
+
+            }
+
+        });
+
+    // تحديث البيانات
+    document
+        .querySelector("#refreshAttendance")
+        .addEventListener("click", async () => {
+
+            const results = await refreshTables();
+
+            if (
+                results[0].status === "fulfilled" &&
+                results[1].status === "fulfilled"
+            ) {
+                showMessage("تم تحديث البيانات", "success");
+            } else {
+                showMessage(
+                    "حدث خطأ أثناء تحديث أحد الجدولين، راجع Console",
+                    "error"
+                );
+            }
+
+        });
+
+    // البحث في سجلات المراجعة
+    document
+        .querySelector("#filterAttendance")
+        .addEventListener("click", () => {
+
+            filterAttendance(
+                document.querySelector(
+                    "#attendanceEmployeeFilter"
+                ).value,
+
+                document.querySelector(
+                    "#attendanceDateFilter"
+                ).value
+            );
+
+        });
+
+    // تحميل البيانات عند فتح الصفحة
+    refreshTables();
+
 </script>
+
 </body>
 </html>
