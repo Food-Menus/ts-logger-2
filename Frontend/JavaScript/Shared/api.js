@@ -1,5 +1,7 @@
+
 import { CONFIG } from "./config.js";
 
+// إرسال الطلب إلى Google Apps Script
 async function request(payload) {
     try {
         const response = await fetch(CONFIG.API_URL, {
@@ -14,7 +16,9 @@ async function request(payload) {
         const result = await response.json();
 
         if (!result.success) {
-            throw new Error(result.message || "حدث خطأ في العملية");
+            throw new Error(
+                result.error || result.message || "حدث خطأ في العملية"
+            );
         }
 
         return result.data ?? result;
@@ -25,37 +29,39 @@ async function request(payload) {
     }
 }
 
+// إضافة سجل
 export function createRecord(table, data) {
     return request({
         action: "create",
-        table,
+        sheet: table,
         data
     });
 }
 
+// قراءة السجلات
 export function readRecords(table, filters = {}) {
     return request({
         action: "read",
-        table,
+        sheet: table,
         filters
     });
 }
 
+// تعديل سجل
 export function updateRecord(table, key, value, data) {
     return request({
         action: "update",
-        table,
-        key,
-        value,
+        sheet: table,
+        id: value,
         data
     });
 }
 
+// حذف سجل
 export function deleteRecord(table, key, value) {
     return request({
         action: "delete",
-        table,
-        key,
-        value
+        sheet: table,
+        id: value
     });
 }
