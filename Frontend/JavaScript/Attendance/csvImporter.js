@@ -1,6 +1,8 @@
+
 import { CONFIG } from "../Shared/config.js";
 import { createRecord } from "../Shared/api.js";
 
+// قراءة سطر CSV مع دعم علامات الاقتباس
 function parseCSVLine(line) {
     const result = [];
     let value = "";
@@ -23,11 +25,14 @@ function parseCSVLine(line) {
     }
 
     result.push(value.trim());
+
     return result;
 }
 
+// تحويل محتوى CSV إلى سجلات
 export function parseCSV(text) {
-    const lines = text.replace(/^\uFEFF/, "")
+    const lines = text
+        .replace(/^\uFEFF/, "")
         .split(/\r?\n/)
         .filter(line => line.trim());
 
@@ -49,6 +54,7 @@ export function parseCSV(text) {
     });
 }
 
+// تجهيز سجل البصمة الخام
 function normalizeRawRecord(row) {
     const employeeId = row["رقم الموظف"] ?? row.EmployeeID ?? "";
     const employeeName = row["اسم الموظف"] ?? row.EmployeeName ?? "";
@@ -58,13 +64,17 @@ function normalizeRawRecord(row) {
     const deviceId = row["IP الجهاز"] ?? row.DeviceID ?? "";
 
     if (!employeeId || !date || !time) {
-        throw new Error("يوجد سجل لا يحتوي على رقم موظف أو تاريخ أو وقت");
+        throw new Error(
+            "يوجد سجل لا يحتوي على رقم موظف أو تاريخ أو وقت"
+        );
     }
 
     const timestamp = new Date(`${date}T${time}`);
 
     if (Number.isNaN(timestamp.getTime())) {
-        throw new Error(`تاريخ أو وقت غير صحيح للموظف ${employeeId}`);
+        throw new Error(
+            `تاريخ أو وقت غير صحيح للموظف ${employeeId}`
+        );
     }
 
     return {
@@ -78,7 +88,7 @@ function normalizeRawRecord(row) {
     };
 }
 
-
+// استيراد ملف البصمات إلى Google Sheets
 export async function importCSVFile(file) {
     if (!file || !file.name.toLowerCase().endsWith(".csv")) {
         throw new Error("اختر ملف CSV صحيح");
@@ -98,4 +108,3 @@ export async function importCSVFile(file) {
         records
     };
 }
-
