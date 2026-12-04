@@ -1,10 +1,26 @@
+
 import { CONFIG } from "../Shared/config.js";
-import { readRecords, createRecord } from "../Shared/api.js";
+import {
+    readRecords,
+    createRecord,
+    updateRecord
+} from "../Shared/api.js";
+
 import { getDayName } from "./attendanceCalculator.js";
+
+function reportProgress(onProgress, message, percent) {
+    if (typeof onProgress === "function") {
+        onProgress({
+            message,
+            percent: Math.min(100, Math.max(0, percent))
+        });
+    }
+}
 
 function suggestAttendanceTypes(records) {
     const sorted = [...records].sort(
-        (a, b) => new Date(a.Timestamp) - new Date(b.Timestamp)
+        (a, b) =>
+            new Date(a.Timestamp) - new Date(b.Timestamp)
     );
 
     const result = [];
@@ -33,9 +49,10 @@ function suggestAttendanceTypes(records) {
         for (const record of session.slice(1)) {
             result.push({
                 ...record,
-                SuggestedType: record.RawID === lastCandidate?.RawID
-                    ? CONFIG.ATTENDANCE_TYPES.OUT
-                    : ""
+                SuggestedType:
+                    record.RawID === lastCandidate?.RawID
+                        ? CONFIG.ATTENDANCE_TYPES.OUT
+                        : ""
             });
         }
 
@@ -49,9 +66,12 @@ function suggestAttendanceTypes(records) {
 
         if (previous) {
             const gap =
-                (new Date(record.Timestamp) - new Date(previous.Timestamp)) / 60000;
+                (new Date(record.Timestamp) -
+                    new Date(previous.Timestamp)) / 60000;
 
-            if (gap > 720) processSession();
+            if (gap > 720) {
+                processSession();
+            }
         }
 
         session.push(record);
@@ -62,91 +82,215 @@ function suggestAttendanceTypes(records) {
     return result;
 }
 
-export async function processPendingAttendance() {
-    const [rawRecords, attendanceRecords] = await Promise.all([
-        readRecords(CONFIG.TABLES.RAW_ATTENDANCE),
-        readRecords(CONFIG.TABLES.ATTENDANCE)
-    ]);
+// تجهيز سجلات الحضور الجديدة
+export async function processPendingAttendance(onProgress) {
 
-    const existingRawIds = new Set(
-        attendanceRecords.map(record => String(record.RawID))
+    reportProgress(
+        onProgress,
+        "المرحلة 1 من 5: جاري قراءة البصمات الأصلية...",
+        5
     );
 
-    const unprocessed = rawRecords.filter(
-        record => !existingRawIds.has(String(record.RawID))
+    const rawRecords = await readRecords(
+        CONFIG.TABLES.RAW_ATTENDANCE
+    );
+
+    reportProgress(
+        onProgress,
+        "المرحلة 2 من 5: جاري قراءة سجلات الحضور السابقة...",
+        15
+    );
+
+    const attendanceRecords = await readRecords(
+        CONFIG.TABLES.ATTENDANCE
+    );
+
+    const existingRawIds = new Set(
+        attendanceRecords.map(record =>
+            String(record.RawID)
+        )
+    );
+
+    const unprocessed = rawRecords.filter(record =>
+        !existingRawIds.has(String(record.RawID))
+    );
+
+    if (!unprocessed.length) {
+        reportProgress(
+            onProgress,
+            "لا توجد بصمات جديدة تحتاج إلى معالجة.",
+            100
+        );
+
+        return {
+            processed: 0,
+            skippedUnknownEmployees: 0
+        };
+    }
+
+    reportProgress(
+        onProgress,
+        "المرحلة 3 من 5: جاري التحقق من بيانات الموظفين...",
+        25
+    );
+
+    const employees = await readRecords(
+        CONFIG.TABLES.EMPLOYEES
+    );
+
+    const employeeIds = new Set(
+        employees.map(employee =>
+            String(employee.EmployeeID)
+        )
     );
 
     const grouped = new Map();
 
     for (const record of unprocessed) {
-        if (!grouped.has(record.EmployeeID)) {
-            grouped.set(record.EmployeeID, []);
+        const employeeId = String(record.EmployeeID);
+
+        if (!grouped.has(employeeId)) {
+            grouped.set(employeeId, []);
         }
 
-        grouped.get(record.EmployeeID).push(record);
+        grouped.get(employeeId).push(record);
     }
+
+    reportProgress(
+        onProgress,
+        "المرحلة 4 من 5: جاري تجهيز سجلات المراجعة...",
+        35
+    );
 
     const suggestions = [];
 
     for (const records of grouped.values()) {
-        suggestions.push(...suggestAttendanceTypes(records));
+        suggestions.push(
+            ...suggestAttendanceTypes(records)
+        );
     }
 
-    const employees = await readRecords(CONFIG.TABLES.EMPLOYEES);
-    const employeeIds = new Set(
-        employees.map(employee => String(employee.EmployeeID))
+    const validSuggestions = suggestions.filter(record =>
+        employeeIds.has(String(record.EmployeeID))
     );
 
-    const prepared = suggestions
-        .filter(record => employeeIds.has(String(record.EmployeeID)))
-        .map(record => ({
-            PunchID: crypto.randomUUID(),
-            EmployeeID: record.EmployeeID,
-            EmployeeName: record.EmployeeName,
-            AttendanceDate: record.Timestamp.slice(0, 10),
-            AttendanceTime: record.Timestamp,
-            DayName: getDayName(record.Timestamp),
-            AttendanceType: "",
-            SuggestedType: record.SuggestedType,
-            RawID: record.RawID,
-            ShiftID: "",
-            ReviewStatus: CONFIG.STATUS.PENDING,
-            TimeSource: "CSV",
-            Notes: "",
-            CreatedAt: new Date().toISOString(),
-            UpdatedAt: new Date().toISOString()
-        }));
+    const skippedUnknownEmployees =
+        suggestions.length - validSuggestions.length;
 
-    for (const record of prepared) {
-        await createRecord(CONFIG.TABLES.ATTENDANCE, record);
+    const now = new Date().toISOString();
+
+    const prepared = validSuggestions.map(record => ({
+        PunchID: crypto.randomUUID(),
+        EmployeeID: record.EmployeeID,
+        EmployeeName: record.EmployeeName,
+        AttendanceDate: record.Timestamp.slice(0, 10),
+        AttendanceTime: record.Timestamp,
+        DayName: getDayName(record.Timestamp),
+        AttendanceType: "",
+        SuggestedType: record.SuggestedType,
+        RawID: record.RawID,
+        ShiftID: "",
+        ReviewStatus: CONFIG.STATUS.PENDING,
+        TimeSource: "CSV",
+        Notes: "",
+        CreatedAt: now,
+        UpdatedAt: now
+    }));
+
+    if (!prepared.length) {
+        reportProgress(
+            onProgress,
+            "لا توجد سجلات صالحة للمعالجة. تحقق من أرقام الموظفين.",
+            100
+        );
+
+        return {
+            processed: 0,
+            skippedUnknownEmployees
+        };
     }
 
+    // حفظ السجلات في دفعات
+    const batchSize = 200;
+    let saved = 0;
+
+    reportProgress(
+        onProgress,
+        `المرحلة 5 من 5: جاري حفظ ${prepared.length} سجل...`,
+        45
+    );
+
+    for (
+        let index = 0;
+        index < prepared.length;
+        index += batchSize
+    ) {
+        const batch = prepared.slice(
+            index,
+            index + batchSize
+        );
+
+        await createRecord(
+            CONFIG.TABLES.ATTENDANCE,
+            batch
+        );
+
+        saved += batch.length;
+
+        const percent =
+            45 + Math.floor(
+                (saved / prepared.length) * 50
+            );
+
+        reportProgress(
+            onProgress,
+            `جاري حفظ سجلات المراجعة: ${saved} من ${prepared.length}`,
+            percent
+        );
+    }
+
+    reportProgress(
+        onProgress,
+        "اكتملت معالجة البصمات وحفظ سجلات المراجعة بنجاح.",
+        100
+    );
+
     return {
-        processed: prepared.length,
-        skippedUnknownEmployees: suggestions.length -
-            suggestions.filter(record =>
-                employeeIds.has(String(record.EmployeeID))
-            ).length
+        processed: saved,
+        skippedUnknownEmployees
     };
 }
 
-export async function updateAttendanceReview(punchId, type, notes = "") {
-    const allowed = Object.values(CONFIG.ATTENDANCE_TYPES);
+// تحديث مراجعة بصمة
+export async function updateAttendanceReview(
+    punchId,
+    type,
+    notes = ""
+) {
+    const allowed = Object.values(
+        CONFIG.ATTENDANCE_TYPES
+    );
 
     if (!allowed.includes(type)) {
         throw new Error("نوع البصمة غير صحيح");
     }
 
-    const records = await readRecords(CONFIG.TABLES.ATTENDANCE);
-    const record = records.find(item => item.PunchID === punchId);
+    const records = await readRecords(
+        CONFIG.TABLES.ATTENDANCE
+    );
 
-    if (!record) throw new Error("سجل البصمة غير موجود");
+    const record = records.find(
+        item => String(item.PunchID) === String(punchId)
+    );
 
-    const nextStatus = type === CONFIG.ATTENDANCE_TYPES.IGNORED
-        ? CONFIG.STATUS.REVIEWED
-        : CONFIG.STATUS.APPROVED;
+    if (!record) {
+        throw new Error("سجل البصمة غير موجود");
+    }
 
-    const { updateRecord } = await import("../Shared/api.js");
+    const nextStatus =
+        type === CONFIG.ATTENDANCE_TYPES.IGNORED
+            ? CONFIG.STATUS.REVIEWED
+            : CONFIG.STATUS.APPROVED;
 
     await updateRecord(
         CONFIG.TABLES.ATTENDANCE,
