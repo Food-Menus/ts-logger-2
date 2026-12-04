@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TS Logger | الرواتب والمستحقات</title>
+    <link rel="stylesheet" href="./Assets/css/main.css">
+    <link rel="stylesheet" href="./Assets/css/layout.css">
+    <link rel="stylesheet" href="./Assets/css/components.css">
+    <link rel="stylesheet" href="./Assets/css/pages.css">
+</head>
+<body>
+<div class="app-layout">
+    <aside class="sidebar">
+        <a href="index.html" class="brand"><span class="brand-icon">TS</span><span><strong>TS Logger</strong><small>نظام إدارة الموظفين</small></span></a>
+        <nav class="side-nav">
+            <a href="index.html" data-page="index.html" class="nav-link">▦ <span>لوحة التحكم</span></a>
+            <a href="employees.html" data-page="employees.html" class="nav-link">♙ <span>الموظفون</span></a>
+            <a href="attendance.html" data-page="attendance.html" class="nav-link">◷ <span>الحضور والانصراف</span></a>
+            <a href="shifts.html" data-page="shifts.html" class="nav-link">▤ <span>الورديات</span></a>
+            <a href="adjustments.html" data-page="adjustments.html" class="nav-link">± <span>الحوافز والخصومات</span></a>
+            <a href="payroll.html" data-page="payroll.html" class="nav-link active">▣ <span>الرواتب والمستحقات</span></a>
+            <a href="invoice.html" data-page="invoice.html" class="nav-link">▧ <span>كشف حساب الموظف</span></a>
+        </nav>
+        <div class="sidebar-footer">Techno Science © 2026</div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div><h1>الرواتب والمستحقات</h1><p>مراجعة مستحقات الموظفين وإنشاء سجلات الاستحقاق</p></div>
+            <span class="page-tag">الحسابات</span>
+        </header>
+
+        <section class="section-card">
+            <div class="section-heading"><div><h2>حساب مستحقات موظف</h2><p>حدد الموظف والفترة الزمنية المطلوبة</p></div></div>
+            <form id="payrollForm" class="form-grid">
+                <label class="field"><span>رقم الموظف</span><input id="payrollEmployeeId" required placeholder="رقم الموظف"></label>
+                <label class="field"><span>من تاريخ</span><input id="payrollStartDate" type="date" required></label>
+                <label class="field"><span>إلى تاريخ</span><input id="payrollEndDate" type="date" required></label>
+                <div class="field field-action"><span>&nbsp;</span><button class="btn btn-primary" type="submit">حساب المستحقات</button></div>
+            </form>
+            <p id="payrollMessage" class="form-message"></p>
+        </section>
+
+        <section class="section-card">
+            <div class="section-heading"><div><h2>ملخص الحساب</h2><p>نتائج الحساب للفترة المحددة</p></div></div>
+            <div id="payrollSummary" class="summary-grid">
+                <div class="empty-state">حدد الموظف والفترة لعرض الحساب</div>
+            </div>
+            <button id="createEntitlements" class="btn btn-primary" type="button" disabled>إنشاء مستحقات الورديات المعتمدة</button>
+        </section>
+    </main>
+</div>
+
+<script type="module">
+    import {
+        loadPayroll,
+        createEmployeeEntitlements
+    } from "./JavaScript/Payroll/payroll.js";
+    import { initializeNavigation } from "./JavaScript/Shared/navigation.js";
+
+    initializeNavigation();
+
+    let currentPeriod = null;
+    const form = document.querySelector("#payrollForm");
+    const message = document.querySelector("#payrollMessage");
+    const createButton = document.querySelector("#createEntitlements");
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        try {
+            const employeeId = document.querySelector("#payrollEmployeeId").value.trim();
+            const startDate = document.querySelector("#payrollStartDate").value;
+            const endDate = document.querySelector("#payrollEndDate").value;
+
+            await loadPayroll(employeeId, startDate, endDate);
+            currentPeriod = { employeeId, startDate, endDate };
+
+            message.textContent = "تم حساب المستحقات";
+            message.className = "form-message success";
+            createButton.disabled = false;
+        } catch (error) {
+            message.textContent = error.message;
+            message.className = "form-message error";
+            createButton.disabled = true;
+        }
+    });
+
+    createButton.addEventListener("click", async () => {
+        if (!currentPeriod) return;
+
+        try {
+            createButton.disabled = true;
+
+            const result = await createEmployeeEntitlements(
+                currentPeriod.employeeId,
+                currentPeriod.startDate,
+                currentPeriod.endDate
+            );
+
+            message.textContent = `تم إنشاء ${result.length} سجل استحقاق`;
+            message.className = "form-message success";
+
+            await loadPayroll(
+                currentPeriod.employeeId,
+                currentPeriod.startDate,
+                currentPeriod.endDate
+            );
+        } catch (error) {
+            message.textContent = error.message;
+            message.className = "form-message error";
+            createButton.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>

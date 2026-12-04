@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TS Logger | الموظفون</title>
+    <link rel="stylesheet" href="./Assets/css/main.css">
+    <link rel="stylesheet" href="./Assets/css/layout.css">
+    <link rel="stylesheet" href="./Assets/css/components.css">
+    <link rel="stylesheet" href="./Assets/css/pages.css">
+</head>
+<body>
+<div class="app-layout">
+    <aside class="sidebar">
+        <a href="index.html" class="brand"><span class="brand-icon">TS</span><span><strong>TS Logger</strong><small>نظام إدارة الموظفين</small></span></a>
+        <nav class="side-nav">
+            <a href="index.html" data-page="index.html" class="nav-link">▦ <span>لوحة التحكم</span></a>
+            <a href="employees.html" data-page="employees.html" class="nav-link active">♙ <span>الموظفون</span></a>
+            <a href="attendance.html" data-page="attendance.html" class="nav-link">◷ <span>الحضور والانصراف</span></a>
+            <a href="shifts.html" data-page="shifts.html" class="nav-link">▤ <span>الورديات</span></a>
+            <a href="adjustments.html" data-page="adjustments.html" class="nav-link">± <span>الحوافز والخصومات</span></a>
+            <a href="payroll.html" data-page="payroll.html" class="nav-link">▣ <span>الرواتب والمستحقات</span></a>
+            <a href="invoice.html" data-page="invoice.html" class="nav-link">▧ <span>كشف حساب الموظف</span></a>
+        </nav>
+        <div class="sidebar-footer">Techno Science © 2026</div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div><h1>إدارة الموظفين</h1><p>إضافة ومتابعة بيانات الموظفين وأجورهم</p></div>
+            <span class="page-tag">الموظفون</span>
+        </header>
+
+        <section class="section-card">
+            <div class="section-heading"><div><h2>إضافة موظف جديد</h2><p>أدخل البيانات الأساسية للموظف</p></div></div>
+            <form id="employeeForm" class="form-grid">
+                <label class="field"><span>رقم الموظف</span><input id="employeeId" required placeholder="مثال: 1001"></label>
+                <label class="field"><span>اسم الموظف</span><input id="employeeName" required placeholder="اسم الموظف"></label>
+                <label class="field"><span>أجر الساعة (جنيه)</span><input id="hourlyRate" type="number" min="0.01" step="0.01" required placeholder="0.00"></label>
+                <div class="field field-action"><span>&nbsp;</span><button class="btn btn-primary" type="submit">إضافة الموظف</button></div>
+            </form>
+            <p id="employeeMessage" class="form-message"></p>
+        </section>
+
+        <section class="section-card">
+            <div class="section-heading">
+                <div><h2>قائمة الموظفين</h2><p>جميع الموظفين المسجلين في النظام</p></div>
+                <button class="btn btn-secondary" id="refreshEmployees" type="button">تحديث القائمة</button>
+            </div>
+
+            <div class="toolbar">
+                <input id="employeeSearch" class="search-input" type="search" placeholder="ابحث برقم الموظف أو الاسم...">
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead><tr><th>رقم الموظف</th><th>اسم الموظف</th><th>أجر الساعة</th></tr></thead>
+                    <tbody id="employeesTable"><tr><td colspan="3" class="empty-state">جاري تحميل البيانات...</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script type="module">
+    import { loadEmployees, addEmployee, filterEmployees } from "./JavaScript/Employees/employees.js";
+    import { initializeNavigation } from "./JavaScript/Shared/navigation.js";
+
+    initializeNavigation();
+
+    const form = document.querySelector("#employeeForm");
+    const message = document.querySelector("#employeeMessage");
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        const button = form.querySelector("button");
+
+        try {
+            button.disabled = true;
+            await addEmployee({
+                EmployeeID: document.querySelector("#employeeId").value,
+                EmployeeName: document.querySelector("#employeeName").value,
+                HourlyRate: document.querySelector("#hourlyRate").value
+            });
+
+            form.reset();
+            message.textContent = "تمت إضافة الموظف بنجاح";
+            message.className = "form-message success";
+        } catch (error) {
+            message.textContent = error.message;
+            message.className = "form-message error";
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    document.querySelector("#employeeSearch").addEventListener("input", event => {
+        filterEmployees(event.target.value);
+    });
+
+    document.querySelector("#refreshEmployees").addEventListener("click", loadEmployees);
+
+    loadEmployees().catch(error => {
+        message.textContent = error.message;
+        message.className = "form-message error";
+    });
+</script>
+</body>
+</html>

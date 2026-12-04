@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TS Logger | الورديات</title>
+    <link rel="stylesheet" href="./Assets/css/main.css">
+    <link rel="stylesheet" href="./Assets/css/layout.css">
+    <link rel="stylesheet" href="./Assets/css/components.css">
+    <link rel="stylesheet" href="./Assets/css/pages.css">
+</head>
+<body>
+<div class="app-layout">
+    <aside class="sidebar">
+        <a href="index.html" class="brand"><span class="brand-icon">TS</span><span><strong>TS Logger</strong><small>نظام إدارة الموظفين</small></span></a>
+        <nav class="side-nav">
+            <a href="index.html" data-page="index.html" class="nav-link">▦ <span>لوحة التحكم</span></a>
+            <a href="employees.html" data-page="employees.html" class="nav-link">♙ <span>الموظفون</span></a>
+            <a href="attendance.html" data-page="attendance.html" class="nav-link">◷ <span>الحضور والانصراف</span></a>
+            <a href="shifts.html" data-page="shifts.html" class="nav-link active">▤ <span>الورديات</span></a>
+            <a href="adjustments.html" data-page="adjustments.html" class="nav-link">± <span>الحوافز والخصومات</span></a>
+            <a href="payroll.html" data-page="payroll.html" class="nav-link">▣ <span>الرواتب والمستحقات</span></a>
+            <a href="invoice.html" data-page="invoice.html" class="nav-link">▧ <span>كشف حساب الموظف</span></a>
+        </nav>
+        <div class="sidebar-footer">Techno Science © 2026</div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div><h1>إدارة الورديات</h1><p>إنشاء الورديات من سجلات الحضور والانصراف المعتمدة</p></div>
+            <span class="page-tag">الورديات</span>
+        </header>
+
+        <section class="section-card">
+            <div class="section-heading"><div><h2>إنشاء وردية جديدة</h2><p>اختر بصمة حضور وبصمة انصراف معتمدتين للموظف نفسه</p></div></div>
+
+            <form id="shiftForm" class="form-grid">
+                <label class="field field-wide"><span>بصمة الحضور المعتمدة</span><select id="checkInPunchId" required><option value="">اختر بصمة الحضور</option></select></label>
+                <label class="field field-wide"><span>بصمة الانصراف المعتمدة</span><select id="checkOutPunchId" required><option value="">اختر بصمة الانصراف</option></select></label>
+                <label class="field"><span>موعد بداية الوردية</span><input id="plannedCheckIn" type="datetime-local" required></label>
+                <label class="field"><span>عدد ساعات الوردية</span><input id="shiftHours" type="number" min="0.01" max="24" step="0.25" required placeholder="مثال: 8"></label>
+                <div class="field field-action"><span>&nbsp;</span><button class="btn btn-primary" type="submit">إنشاء الوردية</button></div>
+            </form>
+            <p id="shiftMessage" class="form-message"></p>
+        </section>
+
+        <section class="section-card">
+            <div class="section-heading"><div><h2>سجل الورديات</h2><p>الورديات المسجلة في النظام</p></div><button class="btn btn-secondary" id="refreshShifts" type="button">تحديث</button></div>
+            <div class="table-wrapper">
+                <table>
+                    <thead><tr><th>التاريخ</th><th>الموظف</th><th>الحضور</th><th>الانصراف</th><th>الصافي</th><th>المراجعة</th></tr></thead>
+                    <tbody id="shiftsTable"><tr><td colspan="6" class="empty-state">جاري تحميل البيانات...</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script type="module">
+    import { getAvailableAttendance, createShift, loadShifts } from "./JavaScript/Shifts/shifts.js";
+    import { initializeNavigation } from "./JavaScript/Shared/navigation.js";
+
+    initializeNavigation();
+
+    const checkInSelect = document.querySelector("#checkInPunchId");
+    const checkOutSelect = document.querySelector("#checkOutPunchId");
+    const message = document.querySelector("#shiftMessage");
+
+    function addOptions(select, records, type) {
+        select.innerHTML = `<option value="">اختر بصمة ${type}</option>`;
+        records.filter(record => record.AttendanceType === type).forEach(record => {
+            const option = document.createElement("option");
+            option.value = record.PunchID;
+            option.textContent = `${record.EmployeeName} - ${record.AttendanceDate} - ${record.AttendanceTime}`;
+            select.appendChild(option);
+        });
+    }
+
+    async function loadPunchOptions() {
+        const records = await getAvailableAttendance();
+        addOptions(checkInSelect, records, "IN");
+        addOptions(checkOutSelect, records, "OUT");
+    }
+
+    document.querySelector("#shiftForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        const button = event.currentTarget.querySelector("button");
+
+        try {
+            button.disabled = true;
+            await createShift({
+                CheckInPunchID: checkInSelect.value,
+                CheckOutPunchID: checkOutSelect.value,
+                PlannedCheckIn: document.querySelector("#plannedCheckIn").value,
+                ShiftHours: document.querySelector("#shiftHours").value
+            });
+
+            message.textContent = "تم إنشاء الوردية";
+            message.className = "form-message success";
+            event.currentTarget.reset();
+            await Promise.all([loadPunchOptions(), loadShifts()]);
+        } catch (error) {
+            message.textContent = error.message;
+            message.className = "form-message error";
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    document.querySelector("#refreshShifts").addEventListener("click", loadShifts);
+
+    Promise.all([loadPunchOptions(), loadShifts()]).catch(error => {
+        message.textContent = error.message;
+        message.className = "form-message error";
+    });
+</script>
+</body>
+</html>

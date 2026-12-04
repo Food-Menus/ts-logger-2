@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TS Logger | لوحة التحكم</title>
+    <link rel="stylesheet" href="./Assets/css/main.css">
+    <link rel="stylesheet" href="./Assets/css/layout.css">
+    <link rel="stylesheet" href="./Assets/css/components.css">
+    <link rel="stylesheet" href="./Assets/css/pages.css">
+</head>
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <a href="index.html" class="brand">
+                <span class="brand-icon">TS</span>
+                <span><strong>TS Logger</strong><small>نظام إدارة الموظفين</small></span>
+            </a>
+
+            <nav class="side-nav">
+                <a href="index.html" data-page="index.html" class="nav-link active">▦ <span>لوحة التحكم</span></a>
+                <a href="employees.html" data-page="employees.html" class="nav-link">♙ <span>الموظفون</span></a>
+                <a href="attendance.html" data-page="attendance.html" class="nav-link">◷ <span>الحضور والانصراف</span></a>
+                <a href="shifts.html" data-page="shifts.html" class="nav-link">▤ <span>الورديات</span></a>
+                <a href="adjustments.html" data-page="adjustments.html" class="nav-link">± <span>الحوافز والخصومات</span></a>
+                <a href="payroll.html" data-page="payroll.html" class="nav-link">▣ <span>الرواتب والمستحقات</span></a>
+                <a href="invoice.html" data-page="invoice.html" class="nav-link">▧ <span>كشف حساب الموظف</span></a>
+            </nav>
+
+            <div class="sidebar-footer">Techno Science © 2026</div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <h1>لوحة التحكم</h1>
+                    <p>نظرة عامة على نظام إدارة الموظفين</p>
+                </div>
+                <span class="status-indicator">النظام متصل</span>
+            </header>
+
+            <section class="welcome-card">
+                <div>
+                    <span class="eyebrow">TS LOGGER SYSTEM</span>
+                    <h2>مرحبًا بك في نظام الإدارة</h2>
+                    <p>تابع الموظفين والحضور والورديات والمستحقات من مكان واحد.</p>
+                </div>
+                <div class="welcome-symbol">TS</div>
+            </section>
+
+            <section class="stats-grid">
+                <article class="stat-card">
+                    <span class="stat-icon cyan">♙</span>
+                    <span class="stat-label">إجمالي الموظفين</span>
+                    <strong id="totalEmployees">0</strong>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-icon green">◷</span>
+                    <span class="stat-label">سجلات الحضور</span>
+                    <strong id="totalAttendance">0</strong>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-icon purple">▤</span>
+                    <span class="stat-label">إجمالي الورديات</span>
+                    <strong id="totalShifts">0</strong>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-icon orange">ج</span>
+                    <span class="stat-label">عمليات الدفع</span>
+                    <strong id="totalPayments">0</strong>
+                </article>
+            </section>
+
+            <section class="section-card">
+                <div class="section-heading">
+                    <div>
+                        <h2>الوصول السريع</h2>
+                        <p>انتقل مباشرة إلى إحدى وظائف النظام</p>
+                    </div>
+                </div>
+
+                <div class="quick-links">
+                    <a href="employees.html" class="quick-link"><span>♙</span><strong>إدارة الموظفين</strong><small>إضافة وتعديل بيانات الموظفين</small></a>
+                    <a href="attendance.html" class="quick-link"><span>◷</span><strong>مراجعة الحضور</strong><small>استيراد ومراجعة سجلات البصمة</small></a>
+                    <a href="shifts.html" class="quick-link"><span>▤</span><strong>إدارة الورديات</strong><small>إنشاء ومراجعة الورديات</small></a>
+                    <a href="invoice.html" class="quick-link"><span>▧</span><strong>كشف الحساب</strong><small>عرض مستحقات الموظفين</small></a>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script type="module">
+        import { initializeDashboard } from "./JavaScript/Dashboard/dashboard.js";
+        import { initializeNavigation } from "./JavaScript/Shared/navigation.js";
+
+        initializeNavigation();
+        initializeDashboard();
+    </script>
+</body>
+</html>

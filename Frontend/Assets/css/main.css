@@ -1,0 +1,57 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --bg: #0b1120;
+    --surface: #111b2d;
+    --surface-light: #17243a;
+    --surface-hover: #1d2d46;
+    --border: #263650;
+    --text: #edf4ff;
+    --muted: #8fa2bd;
+    --primary: #16c5d8;
+    --primary-hover: #0daabd;
+    --green: #2dd4a7;
+    --orange: #f6ad55;
+    --purple: #a78bfa;
+    --red: #fb7185;
+    --radius: 14px;
+    --shadow: 0 12px 35px rgba(0, 0, 0, .18);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+button, input, select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+::selection {
+    background: rgba(22, 197, 216, .3);
+}
