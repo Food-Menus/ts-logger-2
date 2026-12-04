@@ -1,53 +1,71 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Attendance</title>
-  <link rel="stylesheet" href="../Assets/css/style.css">
-</head>
-<body>
 
-  <header>
-    <h1>Attendance</h1>
-    <a href="index.html">Home</a>
-  </header>
+<section id="attendanceImport">
+  <h2>Import Attendance</h2>
 
-  <main>
-    <form id="attendanceForm">
-      <input type="text" name="EmployeeID" id="EmployeeID" placeholder="Employee ID" required>
-      <input type="date" name="Date" id="Date" required>
-      <input type="time" name="CheckIn" id="CheckIn">
-      <input type="time" name="CheckOut" id="CheckOut">
+  <form id="attendanceImportForm">
+    <input
+      type="file"
+      id="attendanceFile"
+      accept=".csv,text/csv"
+      required
+    >
 
-      <button type="submit" id="saveAttendance">Save Attendance</button>
-      <button type="reset">Clear</button>
-    </form>
+    <button type="submit" id="importAttendance">
+      Import CSV
+    </button>
+  </form>
 
-    <section>
-      <input type="date" id="attendanceDate">
+  <div id="importStatus"></div>
+</section>
 
-      <button type="button" id="loadAttendance">Load Attendance</button>
-      <button type="button" id="applyDeductions">Calculate Deductions</button>
+<section id="manualAttendance">
+  <h2>Manual Attendance</h2>
 
-      <table id="attendanceTable">
-        <thead>
-          <tr>
-            <th>Employee ID</th>
-            <th>Date</th>
-            <th>Check In</th>
-            <th>Check Out</th>
-            <th>Late Minutes</th>
-            <th>Early Minutes</th>
-            <th>Deduction</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody id="attendanceList"></tbody>
-      </table>
-    </section>
-  </main>
+  <form id="attendanceForm">
+    <input
+      type="text"
+      name="EmployeeID"
+      id="EmployeeID"
+      placeholder="Employee ID"
+      required
+    >
 
-  <script type="module" src="../JavaScript/Attendance/attendance.js"></script>
-</body>
-</html>
+    <input type="date" name="Date" id="Date" required>
+    <input type="time" name="CheckIn" id="CheckIn">
+    <input type="time" name="CheckOut" id="CheckOut">
+
+    <button type="submit">Save Manual Attendance</button>
+  </form>
+</section>
+
+<section id="attendanceProcessing">
+  <h2>Attendance Processing</h2>
+
+  <input type="date" id="attendanceDate">
+
+  <button type="button" id="processAttendance">
+    Process Attendance
+  </button>
+
+  <button type="button" id="applyDeductions">
+    Calculate Deductions
+  </button>
+</section>
+
+<section id="attendanceResults">
+  <table id="attendanceTable">
+    <thead>
+      <tr>
+        <th>Employee ID</th>
+        <th>Date</th>
+        <th>Check In</th>
+        <th>Check Out</th>
+        <th>Late Minutes</th>
+        <th>Early Minutes</th>
+        <th>Deduction</th>
+      </tr>
+    </thead>
+
+    <tbody id="attendanceList"></tbody>
+  </table>
+</section>
