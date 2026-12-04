@@ -88,7 +88,7 @@ function normalizeRawRecord(row) {
     };
 }
 
-// استيراد ملف البصمات إلى Google Sheets
+// استيراد جميع البصمات في طلب واحد
 export async function importCSVFile(file) {
     if (!file || !file.name.toLowerCase().endsWith(".csv")) {
         throw new Error("اختر ملف CSV صحيح");
@@ -97,14 +97,21 @@ export async function importCSVFile(file) {
     const text = await file.text();
     const rows = parseCSV(text);
 
-    const records = rows.map(normalizeRawRecord);
-
-    for (const record of records) {
-        await createRecord("RAW_ATTENDANCE", record);
+    if (!rows.length) {
+        throw new Error("ملف CSV لا يحتوي على سجلات");
     }
 
+    const records = rows.map(normalizeRawRecord);
+
+    const result = await createRecord(
+        CONFIG.TABLES.RAW_ATTENDANCE,
+        records
+    );
+
     return {
-        imported: records.length,
+        total: records.length,
+        imported: result.inserted,
+        skippedDuplicates: result.skippedDuplicates,
         records
     };
 }
