@@ -1,44 +1,61 @@
 import { CONFIG } from "./config.js";
 
-async function request(action, sheet, data = {}) {
-  try {
-    const response = await fetch(CONFIG.API_URL, {
-      method: "POST",
-      body: JSON.stringify({
-        action,
-        sheet,
-        ...data
-      })
-    });
+async function request(payload) {
+    try {
+        const response = await fetch(CONFIG.API_URL, {
+            method: "POST",
+            body: JSON.stringify(payload)
+        });
 
-    const result = await response.json();
+        if (!response.ok) {
+            throw new Error(`HTTP Error: ${response.status}`);
+        }
 
-    if (!response.ok) {
-      throw new Error(`HTTP Error: ${response.status}`);
+        const result = await response.json();
+
+        if (!result.success) {
+            throw new Error(result.message || "حدث خطأ في العملية");
+        }
+
+        return result.data ?? result;
+
+    } catch (error) {
+        console.error("API Error:", error);
+        throw error;
     }
-
-    if (!result.success) {
-      throw new Error(result.error || "API request failed");
-    }
-
-    return result.data;
-
-  } catch (error) {
-    console.error("API Error:", error);
-    throw error;
-  }
 }
 
-export const api = {
-  create: (sheet, records) =>
-    request("create", sheet, { records }),
+export function createRecord(table, data) {
+    return request({
+        action: "create",
+        table,
+        data
+    });
+}
 
-  read: (sheet, filters = {}) =>
-    request("read", sheet, { filters }),
+export function readRecords(table, filters = {}) {
+    return request({
+        action: "read",
+        table,
+        filters
+    });
+}
 
-  update: (sheet, id, data) =>
-    request("update", sheet, { id, data }),
+export function updateRecord(table, key, value, data) {
+    return request({
+        action: "update",
+        table,
+        key,
+        value,
+        data
+    });
+}
 
-  delete: (sheet, id) =>
-    request("delete", sheet, { id })
-};
+export function deleteRecord(table, key, value) {
+    return request({
+        action: "delete",
+        table,
+        key,
+        value
+    });
+}
