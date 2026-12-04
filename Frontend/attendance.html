@@ -12,18 +12,73 @@
     <link rel="stylesheet" href="./Assets/css/layout.css">
     <link rel="stylesheet" href="./Assets/css/components.css">
     <link rel="stylesheet" href="./Assets/css/pages.css">
+
+    <style>
+        .raw-table-container[hidden],
+        .processing-panel[hidden] {
+            display: none !important;
+        }
+
+        .processing-panel {
+            margin-top: 20px;
+            padding: 18px;
+            border: 1px solid var(--border-color, #333);
+            border-radius: 12px;
+        }
+
+        .processing-message {
+            display: block;
+            margin-bottom: 12px;
+            line-height: 1.8;
+        }
+
+        .processing-progress {
+            width: 100%;
+            height: 12px;
+            border: 0;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .processing-progress::-webkit-progress-bar {
+            background: #e5e7eb;
+            border-radius: 20px;
+        }
+
+        .processing-progress::-webkit-progress-value {
+            background: #06b6d4;
+            border-radius: 20px;
+            transition: width 0.25s ease;
+        }
+
+        .processing-progress::-moz-progress-bar {
+            background: #06b6d4;
+            border-radius: 20px;
+        }
+
+        .processing-percent {
+            display: block;
+            margin-top: 8px;
+            font-size: 13px;
+            opacity: 0.8;
+        }
+
+        .raw-count {
+            margin-top: 12px;
+            font-size: 13px;
+            opacity: 0.8;
+        }
+    </style>
 </head>
 
 <body>
 
 <div class="app-layout">
 
-    <!-- Sidebar -->
     <aside class="sidebar">
 
         <a href="index.html" class="brand">
             <span class="brand-icon">TS</span>
-
             <span>
                 <strong>TS Logger</strong>
                 <small>نظام إدارة الموظفين</small>
@@ -68,21 +123,18 @@
 
     </aside>
 
-    <!-- Main Content -->
     <main class="main-content">
 
         <header class="topbar">
-
             <div>
                 <h1>الحضور والانصراف</h1>
                 <p>استيراد ملفات البصمة ومراجعة السجلات قبل اعتمادها</p>
             </div>
 
             <span class="page-tag">الحضور</span>
-
         </header>
 
-        <!-- CSV Import -->
+        <!-- استيراد ملف البصمة -->
         <section class="section-card">
 
             <div class="section-heading">
@@ -122,62 +174,76 @@
 
         </section>
 
-        <!-- Raw Attendance -->
+        <!-- البصمات الأصلية -->
         <section class="section-card">
 
             <div class="section-heading">
                 <div>
                     <h2>سجلات البصمة الأصلية</h2>
                     <p>
-                        جميع البصمات المستوردة من جهاز البصمة دون تعديل
+                        عرض جميع البصمات المستوردة عند الطلب
                     </p>
                 </div>
             </div>
 
-            <div class="table-wrapper">
+            <button
+                class="btn btn-secondary"
+                id="toggleRawAttendance"
+                type="button"
+                aria-expanded="false"
+            >
+                عرض كل البصمات
+            </button>
 
-                <table>
+            <div
+                id="rawAttendanceContainer"
+                class="raw-table-container"
+                hidden
+            >
 
-                    <thead>
-                        <tr>
-                            <th>رقم الموظف</th>
-                            <th>اسم الموظف</th>
-                            <th>تاريخ ووقت البصمة</th>
-                            <th>نوع الحركة</th>
-                            <th>الجهاز</th>
-                            <th>تاريخ الاستيراد</th>
-                        </tr>
-                    </thead>
+                <p id="rawAttendanceCount" class="raw-count"></p>
 
-                    <tbody id="rawAttendanceTable">
+                <div class="table-wrapper">
 
-                        <tr>
-                            <td colspan="6" class="empty-state">
-                                جاري تحميل البيانات...
-                            </td>
-                        </tr>
+                    <table>
 
-                    </tbody>
+                        <thead>
+                            <tr>
+                                <th>رقم الموظف</th>
+                                <th>اسم الموظف</th>
+                                <th>تاريخ ووقت البصمة</th>
+                                <th>نوع الحركة</th>
+                                <th>الجهاز</th>
+                                <th>تاريخ الاستيراد</th>
+                            </tr>
+                        </thead>
 
-                </table>
+                        <tbody id="rawAttendanceTable">
+                            <tr>
+                                <td colspan="6" class="empty-state">
+                                    اضغط على عرض كل البصمات
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
 
             </div>
 
         </section>
 
-        <!-- Processing -->
+        <!-- معالجة البصمات -->
         <section class="section-card">
 
             <div class="section-heading">
-
                 <div>
                     <h2>معالجة البصمات الجديدة</h2>
-
                     <p>
-                        إنشاء سجلات المراجعة دون تغيير سجلات البصمة الأصلية
+                        تجهيز سجلات الحضور للمراجعة دون تعديل البصمات الأصلية
                     </p>
                 </div>
-
             </div>
 
             <button
@@ -185,7 +251,7 @@
                 id="processAttendance"
                 type="button"
             >
-                معالجة السجلات الجديدة
+                بدء معالجة البصمات
             </button>
 
             <button
@@ -193,24 +259,52 @@
                 id="refreshAttendance"
                 type="button"
             >
-                تحديث القائمة
+                تحديث سجلات المراجعة
             </button>
+
+            <!-- تفاصيل تقدم المعالجة -->
+            <div
+                id="processingPanel"
+                class="processing-panel"
+                hidden
+                aria-live="polite"
+            >
+
+                <strong
+                    id="processingMessage"
+                    class="processing-message"
+                >
+                    في انتظار بدء المعالجة
+                </strong>
+
+                <progress
+                    id="processingProgress"
+                    class="processing-progress"
+                    value="0"
+                    max="100"
+                ></progress>
+
+                <span
+                    id="processingPercent"
+                    class="processing-percent"
+                >
+                    0%
+                </span>
+
+            </div>
 
         </section>
 
-        <!-- Attendance Review -->
+        <!-- سجلات المراجعة -->
         <section class="section-card">
 
             <div class="section-heading">
-
                 <div>
                     <h2>سجلات الحضور للمراجعة</h2>
-
                     <p>
                         راجع نوع كل بصمة قبل استخدامها في إنشاء الورديات
                     </p>
                 </div>
-
             </div>
 
             <div class="toolbar">
@@ -253,13 +347,11 @@
                     </thead>
 
                     <tbody id="attendanceTable">
-
                         <tr>
                             <td colspan="7" class="empty-state">
-                                جاري تحميل البيانات...
+                                جاري تحميل سجلات المراجعة...
                             </td>
                         </tr>
-
                     </tbody>
 
                 </table>
@@ -292,48 +384,153 @@
         "#attendanceMessage"
     );
 
+    const importButton = document.querySelector(
+        "#importAttendance"
+    );
+
+    const processButton = document.querySelector(
+        "#processAttendance"
+    );
+
+    const refreshButton = document.querySelector(
+        "#refreshAttendance"
+    );
+
+    const rawToggleButton = document.querySelector(
+        "#toggleRawAttendance"
+    );
+
+    const rawContainer = document.querySelector(
+        "#rawAttendanceContainer"
+    );
+
+    const rawCount = document.querySelector(
+        "#rawAttendanceCount"
+    );
+
+    const processingPanel = document.querySelector(
+        "#processingPanel"
+    );
+
+    const processingMessage = document.querySelector(
+        "#processingMessage"
+    );
+
+    const processingProgress = document.querySelector(
+        "#processingProgress"
+    );
+
+    const processingPercent = document.querySelector(
+        "#processingPercent"
+    );
+
+    let rawAttendanceVisible = false;
+    let processing = false;
+
     function showMessage(text, type = "success") {
         message.textContent = text;
         message.className = `form-message ${type}`;
     }
 
-    // تحديث الجدولين بشكل مستقل
-    async function refreshTables() {
+    function updateProcessingProgress(data) {
+        processingPanel.hidden = false;
 
-        const results = await Promise.allSettled([
-            loadRawAttendance(),
-            loadAttendance()
-        ]);
+        processingMessage.textContent = data.message;
 
-        if (results[0].status === "rejected") {
-            console.error(
-                "Raw Attendance Error:",
-                results[0].reason
-            );
-        }
+        const percent = Math.max(
+            0,
+            Math.min(100, Number(data.percent) || 0)
+        );
 
-        if (results[1].status === "rejected") {
-            console.error(
-                "Attendance Error:",
-                results[1].reason
-            );
-        }
+        processingProgress.value = percent;
 
-        return results;
+        processingPercent.textContent =
+            `${Math.round(percent)}%`;
     }
 
+    // عرض وإخفاء البصمات الأصلية عند الطلب
+    rawToggleButton.addEventListener(
+        "click",
+        async () => {
+
+            if (rawAttendanceVisible) {
+
+                rawAttendanceVisible = false;
+
+                rawContainer.hidden = true;
+
+                rawToggleButton.textContent =
+                    "عرض كل البصمات";
+
+                rawToggleButton.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
+
+                return;
+            }
+
+            rawAttendanceVisible = true;
+
+            rawContainer.hidden = false;
+
+            rawToggleButton.textContent =
+                "إخفاء البصمات";
+
+            rawToggleButton.disabled = true;
+
+            rawToggleButton.textContent =
+                "جاري تحميل البصمات...";
+
+            try {
+
+                const records = await loadRawAttendance();
+
+                rawCount.textContent =
+                    `عدد البصمات: ${records.length}`;
+
+            } catch (error) {
+
+                showMessage(
+                    `تعذر تحميل البصمات: ${error.message}`,
+                    "error"
+                );
+
+                rawAttendanceVisible = false;
+                rawContainer.hidden = true;
+
+                rawToggleButton.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
+
+            } finally {
+
+                rawToggleButton.disabled = false;
+
+                rawToggleButton.textContent =
+                    rawAttendanceVisible
+                        ? "إخفاء البصمات"
+                        : "عرض كل البصمات";
+
+                rawToggleButton.setAttribute(
+                    "aria-expanded",
+                    String(rawAttendanceVisible)
+                );
+
+            }
+
+        }
+    );
+
     // استيراد ملف CSV
-    document
-        .querySelector("#importAttendance")
-        .addEventListener("click", async () => {
+    importButton.addEventListener(
+        "click",
+        async () => {
 
             const file = document.querySelector(
                 "#attendanceFile"
             ).files[0];
-
-            const button = document.querySelector(
-                "#importAttendance"
-            );
 
             try {
 
@@ -341,16 +538,24 @@
                     throw new Error("اختر ملف CSV أولًا");
                 }
 
-                button.disabled = true;
-                button.textContent = "جاري الاستيراد...";
+                importButton.disabled = true;
+                importButton.textContent =
+                    "جاري استيراد الملف...";
 
                 const result = await uploadAttendanceCSV(file);
 
-                // تحديث البصمات الأصلية بعد الاستيراد
-                await loadRawAttendance();
+                // تحديث البصمات فقط إذا كان جدولها ظاهرًا
+                if (rawAttendanceVisible) {
+
+                    const records = await loadRawAttendance();
+
+                    rawCount.textContent =
+                        `عدد البصمات: ${records.length}`;
+
+                }
 
                 showMessage(
-                    `إجمالي السجلات: ${result.total} | تمت الإضافة: ${result.imported} | المكررة: ${result.skippedDuplicates}`,
+                    `اكتمل الاستيراد. إجمالي السجلات: ${result.total} | تمت الإضافة: ${result.imported} | المكررة: ${result.skippedDuplicates}`,
                     "success"
                 );
 
@@ -360,31 +565,91 @@
 
             } finally {
 
-                button.disabled = false;
-                button.textContent = "استيراد السجلات";
+                importButton.disabled = false;
+                importButton.textContent =
+                    "استيراد السجلات";
 
             }
 
-        });
+        }
+    );
 
-    // معالجة البصمات الجديدة
-    document
-        .querySelector("#processAttendance")
-        .addEventListener("click", async () => {
+    // بدء المعالجة مع عرض مراحل التنفيذ
+    processButton.addEventListener(
+        "click",
+        async () => {
 
-            const button = document.querySelector(
-                "#processAttendance"
-            );
+            if (processing) return;
+
+            processing = true;
 
             try {
 
-                button.disabled = true;
-                button.textContent = "جاري المعالجة...";
+                processButton.disabled = true;
+                processButton.textContent =
+                    "جاري معالجة البصمات...";
 
-                const result = await processAttendance();
+                processingPanel.hidden = false;
+
+                updateProcessingProgress({
+                    message: "جاري بدء عملية المعالجة...",
+                    percent: 0
+                });
+
+                const result = await processAttendance(
+                    updateProcessingProgress
+                );
 
                 showMessage(
-                    `تم إنشاء ${result.processed} سجل للمراجعة`,
+                    `اكتملت المعالجة. السجلات التي تم تجهيزها: ${result.processed} | سجلات موظفين غير مسجلين: ${result.skippedUnknownEmployees}`,
+                    "success"
+                );
+
+            } catch (error) {
+
+                processingMessage.textContent =
+                    `توقفت المعالجة بسبب خطأ: ${error.message}`;
+
+                showMessage(error.message, "error");
+
+            } finally {
+
+                processing = false;
+
+                processButton.disabled = false;
+                processButton.textContent =
+                    "بدء معالجة البصمات";
+
+            }
+
+        }
+    );
+
+    // تحديث سجلات المراجعة فقط
+    refreshButton.addEventListener(
+        "click",
+        async () => {
+
+            try {
+
+                refreshButton.disabled = true;
+                refreshButton.textContent =
+                    "جاري التحديث...";
+
+                await loadAttendance();
+
+                // لا نقرأ RawAttendance إذا كان مخفيًا
+                if (rawAttendanceVisible) {
+
+                    const records = await loadRawAttendance();
+
+                    rawCount.textContent =
+                        `عدد البصمات: ${records.length}`;
+
+                }
+
+                showMessage(
+                    "تم تحديث البيانات",
                     "success"
                 );
 
@@ -394,33 +659,14 @@
 
             } finally {
 
-                button.disabled = false;
-                button.textContent = "معالجة السجلات الجديدة";
+                refreshButton.disabled = false;
+                refreshButton.textContent =
+                    "تحديث سجلات المراجعة";
 
             }
 
-        });
-
-    // تحديث البيانات
-    document
-        .querySelector("#refreshAttendance")
-        .addEventListener("click", async () => {
-
-            const results = await refreshTables();
-
-            if (
-                results[0].status === "fulfilled" &&
-                results[1].status === "fulfilled"
-            ) {
-                showMessage("تم تحديث البيانات", "success");
-            } else {
-                showMessage(
-                    "حدث خطأ أثناء تحديث أحد الجدولين، راجع Console",
-                    "error"
-                );
-            }
-
-        });
+        }
+    );
 
     // البحث في سجلات المراجعة
     document
@@ -439,8 +685,15 @@
 
         });
 
-    // تحميل البيانات عند فتح الصفحة
-    refreshTables();
+    // تحميل سجلات المراجعة فقط عند فتح الصفحة
+    loadAttendance().catch(error => {
+
+        showMessage(
+            `تعذر تحميل سجلات المراجعة: ${error.message}`,
+            "error"
+        );
+
+    });
 
 </script>
 
